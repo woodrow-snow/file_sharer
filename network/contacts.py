@@ -46,7 +46,3 @@ def getContacts():
             print('\nStopping search...')
 
     return contacts
-
-
-contacts = getContacts()
-print(contacts)
