@@ -20,13 +20,10 @@ def getContacts():
         print('Listening for contacts...')
 
         try:
-            print('in try')
             while True:
                 # getting broadcast
-                print('trying to get data')
                 data, addr = s.recvfrom(1024)
 
-                print('data received!')
                 # getting json and pulling attributes
                 cleanData = json.loads(data.decode())
 

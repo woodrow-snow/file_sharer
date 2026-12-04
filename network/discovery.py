@@ -18,6 +18,6 @@ def broadcastInfo():
 
         # broadcasting discover info
         while True:
-            s.sendto(jsonInfo.encode(), ("255.255.255.255", TCP_PORT))
+            s.sendto(jsonInfo.encode(), ("255.255.255.255", UPD_PORT))
             print('Broadcasting discovery message...')
             time.sleep(3)
