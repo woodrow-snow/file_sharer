@@ -20,21 +20,24 @@ def receiveData():
                 else: 
                     data = json.loads(data.decode());
                     print(data)
-
+                    # sending confirmation
+                    conn.sendall(b"Received!")
+                
 
 '''
     This function is a socket that send data from device
     returns nothing
 '''
-def sendData(contact):
+def sendData(contact, MY_ID, MY_NAME):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.connect((contact.get('ip'),PORT))
+        s.connect((contact.get('ip'),contact.get('port')))
 
         # creating send data
         testJson = json.dumps({
-            "senderID": (contact.get('ip'),contact.get('port')),
-            "name": contact.get('name')
-        })
+            "type": "ID",
+            "senderID": MY_ID,
+            "name": MY_NAME
+        }) + "\n"
 
         s.sendall(testJson.encode())
         data = s.recv(1024)
