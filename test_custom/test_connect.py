@@ -11,4 +11,11 @@ def test_connectionSend():
     print(list(contacts.values())[0])
 
     # sending data
-    # connection.sendData(list(contacts.values())[0])
+    connection.sendData(list(contacts.values())[0])
+
+
+'''
+    This function tests the connection receiveData function
+'''
+def test_receiveData():
+    connection.receiveData()
