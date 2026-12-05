@@ -7,6 +7,9 @@ from . import handle_connect
     returns all contacts displayed in one frame
 '''
 def displayContacts(queue, consts, contacts_frm, working_direct, content_frm):
+    # testing
+    print(working_direct)
+    
     # ---------- Destroying old widgets ----------
     for w in contacts_frm.winfo_children():
         w.destroy()
@@ -66,6 +69,6 @@ def displayContacts(queue, consts, contacts_frm, working_direct, content_frm):
             bg=consts.get('ac1'),
             relief='flat',
             cursor='hand2',
-            command=lambda: handle_connect.handleConect(content_frm,cont,consts)
+            command=lambda c=cont: handle_connect.handleConect(content_frm,c,consts)
         )
         con_btn.grid(row=0, column=2, sticky='e')
