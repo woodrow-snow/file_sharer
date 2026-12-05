@@ -28,17 +28,37 @@ def receiveData():
     This function is a socket that send data from device
     returns nothing
 '''
-def sendData(contact, MY_ID, MY_NAME):
+def sendData(contact, MY_ID, MY_NAME, messages):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.connect((contact.get('ip'),contact.get('port')))
+        try:
+            messages.put(
+                {
+                    "status": "connecting"
+                }
+            )
+            s.connect((contact.get('ip'),contact.get('port')))
 
-        # creating send data
-        testJson = json.dumps({
-            "type": "ID",
-            "senderID": MY_ID,
-            "name": MY_NAME
-        }) + "\n"
 
-        s.sendall(testJson.encode())
-        data = s.recv(1024)
-        print('recieved', repr(data.decode()))
+            # creating send data
+            testJson = json.dumps({
+                "type": "ID",
+                "senderID": MY_ID,
+                "name": MY_NAME
+            }) + "\n"
+
+            messages.put(
+                {
+                    "status": "connected"
+                }
+            )
+
+            s.sendall(testJson.encode())
+            data = s.recv(1024)
+            print('recieved', repr(data.decode()))
+        except Exception as e:
+            messages.put(
+                {
+                    "status": "error",
+                    "error": f"{e}"
+                }
+            )

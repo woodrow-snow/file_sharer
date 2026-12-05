@@ -1,4 +1,6 @@
 import socket,json 
+import queue
+import time
 
 HOST = '0.0.0.0'
 PORT = 5001
@@ -7,8 +9,8 @@ PORT = 5001
     This function listens for discovery broadcasts
     returns dict
 '''
-def getContacts():
-    contacts = {}
+def getContacts(found_queue):
+    # contacts = {}
 
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         # allow address reusable
@@ -30,21 +32,17 @@ def getContacts():
                 if cleanData.get("type") == "Discovery":
                     senName = cleanData["name"]
                     senPort = cleanData["port"]
+                    
+                    found_queue.put({
+                        "name": senName,
+                        "ip": addr[0],
+                        "port": senPort,
+                        "last_seen": time.monotonic()
+                    })
 
-                    contactID = (addr[0], senPort)
+                    print(f'Found contact: {senName} ({addr[0]})')
 
-                    if contactID not in contacts:
-                        contacts[contactID] = {
-                            "name": senName,
-                            "ip": addr[0],
-                            "port":senPort
-                        }
-
-                        print(f'Found contact: {senName} ({addr[0]})')
-
-                        # might be able to send code back to tell other computer to spot and continue program
+                    # might be able to send code back to tell other computer to spot and continue program
 
         except KeyboardInterrupt:
             print('\nStopping search...')
-
-    return contacts
