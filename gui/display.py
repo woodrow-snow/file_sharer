@@ -69,6 +69,6 @@ def displayContacts(queue, consts, contacts_frm, working_direct, content_frm, me
             bg=consts.get('ac1'),
             relief='flat',
             cursor='hand2',
-            command=lambda c=cont: handle_connect.handleConect(content_frm,c,consts,messages,cid,disc_q,m_steam,cid)
+            command=lambda c=cont: handle_connect.handleConect(content_frm,c,consts,messages,cid,disc_q,m_steam)
         )
         con_btn.grid(row=0, column=2, sticky='e')

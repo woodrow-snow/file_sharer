@@ -39,7 +39,7 @@ def setupContent(main, consts):
 '''
     This function creates a side menu inside of the main window of an app
 '''
-def createSideMenu(root, consts, main_frm):
+def createSideMenu(root, consts, main_frm,messages,cid,disc_q,m_steam):
     # frame for side menu
     frm = tk.Frame(root, width=200, bg=consts.get("menu"))
     # config for frm
@@ -53,46 +53,20 @@ def createSideMenu(root, consts, main_frm):
         cursor="hand2",
         font=consts.get('sideBtn'),
         relief='flat',
-        command=lambda: show_page('home', main_frm,consts)
+        command=lambda: show_page('home', main_frm,consts,messages,cid,disc_q,m_steam)
     )
     home_btn.grid(row=1,column=0, sticky='nsew', padx=3, pady=3)
-    # shr_btn = tk.Button(
-    #     frm,
-    #     text="Share",
-    #     bg=consts.get("ac1"),
-    #     fg='black',
-    #     cursor="hand2",
-    #     font=consts.get('sideBtn'),
-    #     relief='flat',
-    #     command=lambda: show_page('shr', main_frm,consts)
-    # )
-    # shr_btn.grid(row=2,column=0, sticky='nsew', padx=3, pady=3)
-    # recv_btn = tk.Button(
-    #     frm,
-    #     text="Receive",
-    #     bg=consts.get("ac1"),
-    #     fg='black',
-    #     cursor="hand2",
-    #     font=consts.get('sideBtn'),
-    #     relief='flat',
-    #     command=lambda: show_page('recv', main_frm,consts)
-    # )
-    # recv_btn.grid(row=3,column=0, sticky='nsew', padx=3, pady=3)
 
 '''
     This function handles the switching of pages from the side menu
 '''
-def show_page(page_code, cont_frm, consts):
+def show_page(page_code, cont_frm, consts,messages,cid,disc_q,m_steam):
     # removing all elements from current page
     for widget in cont_frm.winfo_children():
         widget.destroy()
 
     if page_code == "home":
-        build_home(cont_frm,consts)
-    # elif page_code == "shr":
-    #     build_share(cont_frm,consts)
-    # elif page_code == 'recv':
-    #     build_Recv(cont_frm,consts)
+        build_home(cont_frm,consts,messages,cid,disc_q,m_steam)
 
 '''
     This function builds the home screen
@@ -186,6 +160,8 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
     status = ""
     try:
         status = messsages.get_nowait()
+    except AttributeError as e:
+        print(f'No messages, queue empty: {e}')
     except queue.Empty as e:
         status = "No messages"
 

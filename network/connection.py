@@ -31,7 +31,7 @@ def receiveData(messages, cid, disc_q, m_steam,consts):
     This function is a socket that send data from device
     returns nothing
 '''
-def sendData(contact, messages, cid,disc_q,m_steam,consts):
+def sendData(contact, messages, cid,disc_q,m_steam):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         try:
             messages.put(

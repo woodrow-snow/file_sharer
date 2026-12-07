@@ -33,7 +33,7 @@ def app(messages,cid,disc_q, m_steam):
     content = setup.setupContent(main, CONSTS)
 
     # setting up side menu
-    setup.createSideMenu(main, CONSTS, content)
+    setup.createSideMenu(main, CONSTS, content,messages,cid,disc_q,m_steam)
 
     # Building home screen for start view:
     setup.build_home(content,CONSTS, messages,cid,disc_q,m_steam)
