@@ -5,6 +5,7 @@ def deliver_message(msg, m_stream, cid):
         'msg': msg,
         'name': cid.get('name'),
         'id': cid.get('id'),
+        'received': False,
     }
 
     m_stream.put(messsage)

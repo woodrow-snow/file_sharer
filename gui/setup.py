@@ -97,7 +97,7 @@ def show_page(page_code, cont_frm, consts):
 '''
     This function builds the home screen
 '''
-def build_home(frm,consts,messages,cid,disc_q,m_steam,display_frm):
+def build_home(frm,consts,messages,cid,disc_q,m_steam):
     # setting globals in this file
     setVariables(main_frame,consts)
 
@@ -158,7 +158,6 @@ def build_home(frm,consts,messages,cid,disc_q,m_steam,display_frm):
             cid,
             disc_q,
             m_steam,
-            display_frm,
         )
 
         frm.after(3000, refreshContacts)
@@ -169,7 +168,7 @@ def build_home(frm,consts,messages,cid,disc_q,m_steam,display_frm):
     This function will show the computer you are connecting to and the status of that connection.
     Will include a file send option
 '''
-def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid,display_frm):
+def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
     # destroying all children
     for widget in main_frm.winfo_children():
         widget.destroy()
@@ -207,8 +206,11 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid,displ
     message_frm.pack()
 
     # frame to display messages
-    display_frm.configure(master=message_frm)
+    display_frm = tk.Frame(message_frm, bg=consts.get('menu'))
     display_frm.pack('new')
+
+    def refreshTexts():
+        display_text(display_frm,m_stream)
 
     # text frame
     text_frm = tk.Frame(message_frm,bg="white")

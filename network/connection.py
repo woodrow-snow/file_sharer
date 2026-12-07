@@ -3,7 +3,6 @@ import threading
 import uuid
 from gui.setup import getVariables
 from gui.setup import displayConnect
-from gui.text_thread import display_text
 
 HOST_ALL = ''
 PORT = 5000
@@ -12,7 +11,7 @@ PORT = 5000
     This function is a socket that receives data from another device
     returns nothing
 '''
-def receiveData(messages, cid, disc_q, m_steam, display_frm,consts):
+def receiveData(messages, cid, disc_q, m_steam,consts):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.bind((HOST_ALL,PORT))
         s.listen(1)
@@ -22,7 +21,7 @@ def receiveData(messages, cid, disc_q, m_steam, display_frm,consts):
 
             threading.Thread(
                 target=handle_connection,
-                args=(messages,conn,addr,"recv",cid,disc_q, m_steam,consts,display_frm),
+                args=(messages,conn,addr,"recv",cid,disc_q, m_steam),
                 daemon=True,
             ).start()
               
@@ -32,7 +31,7 @@ def receiveData(messages, cid, disc_q, m_steam, display_frm,consts):
     This function is a socket that send data from device
     returns nothing
 '''
-def sendData(contact, messages, cid,disc_q,m_steam,display_frm,consts):
+def sendData(contact, messages, cid,disc_q,m_steam,consts):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         try:
             messages.put(
@@ -52,8 +51,6 @@ def sendData(contact, messages, cid,disc_q,m_steam,display_frm,consts):
                 cid,
                 disc_q,
                 m_steam,
-                consts,
-                frm=display_frm,
             )
 
         except Exception as e:
@@ -67,7 +64,7 @@ def sendData(contact, messages, cid,disc_q,m_steam,display_frm,consts):
 '''
     Handles established TCP connections
 '''
-def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam, consts, frm = None):
+def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
     try:
         # handling handshake
         received_id = perform_handshake(conn,role,cid, messages)
@@ -108,8 +105,9 @@ def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam, consts, 
             # receiving message
             if message.get('type') == "message" and message.get('id') == received_id:
                 # create a new entry in the message chat create dict for messages
-                display_text(frm,message.get('msg'),{"name": message.get('name'), "id": message.get('id')},consts)            
-   
+                m_steam.put({**message, "received":True})
+                
+
     except Exception as e:
         messages.put(
             {

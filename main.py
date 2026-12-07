@@ -14,7 +14,7 @@ m_steam = queue.Queue()
 # creating ID for each device
 ID = {
     "name": "Wood's Computer",
-    "id": uuid.uuid4()
+    "id": str(uuid.uuid4())
 }
 
 # testing
@@ -31,14 +31,13 @@ broadcast_thread = threading.Thread(
 
 # creating text message display frame to use across listener and sender
 consts = app.getConsts()
-display_frm = tk.Frame(bg=consts.get('menu'))
 
 # starting receive data to be prepared for transmission
 tcp_connect_thread = threading.Thread(
     daemon=True,
     target=receiveData,
-    args=(messages,ID, disc_q, m_steam,consts,display_frm)
+    args=(messages,ID, disc_q, m_steam,consts)
 ).start()
 
 # Running GUI
-app.app(messages, ID, disc_q, m_steam, display_frm)
+app.app(messages, ID, disc_q, m_steam)
