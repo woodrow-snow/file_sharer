@@ -6,7 +6,7 @@ from . import handle_connect
     this function is used to loop through all found contacts and display them identically
     returns all contacts displayed in one frame
 '''
-def displayContacts(queue, consts, contacts_frm, working_direct, content_frm):
+def displayContacts(queue, consts, contacts_frm, working_direct, content_frm, messages,cid, disc_q,m_steam,display_frm):
     # testing
     print(working_direct)
     
@@ -69,6 +69,6 @@ def displayContacts(queue, consts, contacts_frm, working_direct, content_frm):
             bg=consts.get('ac1'),
             relief='flat',
             cursor='hand2',
-            command=lambda c=cont: handle_connect.handleConect(content_frm,c,consts)
+            command=lambda c=cont: handle_connect.handleConect(content_frm,c,consts,messages,cid,disc_q,m_steam,cid,display_frm)
         )
         con_btn.grid(row=0, column=2, sticky='e')

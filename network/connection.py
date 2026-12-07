@@ -1,4 +1,9 @@
 import socket, json
+import threading
+import uuid
+from gui.setup import getVariables
+from gui.setup import displayConnect
+from gui.text_thread import display_text
 
 HOST_ALL = ''
 PORT = 5000
@@ -7,28 +12,27 @@ PORT = 5000
     This function is a socket that receives data from another device
     returns nothing
 '''
-def receiveData():
+def receiveData(messages, cid, disc_q, m_steam, display_frm,consts):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.bind((HOST_ALL,PORT))
         s.listen(1)
-        conn, addr = s.accept()
-        with conn:
-            print('Connected by, ', addr)
-            while True:
-                data = conn.recv(1024)
-                if not data: break
-                else: 
-                    data = json.loads(data.decode());
-                    print(data)
-                    # sending confirmation
-                    conn.sendall(b"Received!")
+        
+        while True:
+            conn, addr = s.accept()
+
+            threading.Thread(
+                target=handle_connection,
+                args=(messages,conn,addr,"recv",cid,disc_q, m_steam,consts,display_frm),
+                daemon=True,
+            ).start()
+              
                 
 
 '''
     This function is a socket that send data from device
     returns nothing
 '''
-def sendData(contact, MY_ID, MY_NAME, messages):
+def sendData(contact, messages, cid,disc_q,m_steam,display_frm,consts):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         try:
             messages.put(
@@ -36,25 +40,22 @@ def sendData(contact, MY_ID, MY_NAME, messages):
                     "status": "connecting"
                 }
             )
+
+            # connecting with receiver
             s.connect((contact.get('ip'),contact.get('port')))
 
-
-            # creating send data
-            testJson = json.dumps({
-                "type": "ID",
-                "senderID": MY_ID,
-                "name": MY_NAME
-            }) + "\n"
-
-            messages.put(
-                {
-                    "status": "connected"
-                }
+            handle_connection(
+                messages,
+                s,
+                contact,
+                "send",
+                cid,
+                disc_q,
+                m_steam,
+                consts,
+                frm=display_frm,
             )
 
-            s.sendall(testJson.encode())
-            data = s.recv(1024)
-            print('recieved', repr(data.decode()))
         except Exception as e:
             messages.put(
                 {
@@ -62,3 +63,153 @@ def sendData(contact, MY_ID, MY_NAME, messages):
                     "error": f"{e}"
                 }
             )
+
+'''
+    Handles established TCP connections
+'''
+def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam, consts, frm = None):
+    try:
+        # handling handshake
+        received_id = perform_handshake(conn,role,cid, messages)
+
+        messages.put(
+            {
+                "status": "connected",
+                "address": addr
+            }
+        )
+
+        while True:
+            #  checking if device we are on has disconncted
+            if not disc_q.empty() and disc_q.get().get("type") == "disconnect":
+                break
+
+            buffer = ''
+
+            message, buffer = receive_message(conn,buffer)
+
+            # Detecing closed connection
+            if not message:
+                break
+
+            # handling disconnect from other user
+            if message.get("type") == 'disconnect':
+                break
+
+            # ---------- handling message stream ----------
+            # sending message
+            if not m_steam.empty():
+                msg = m_steam.get()
+                msg["name"] = cid.get('name')
+                msg["id"] = cid.get('id')
+
+                send_message(conn, msg)
+
+            # receiving message
+            if message.get('type') == "message" and message.get('id') == received_id:
+                # create a new entry in the message chat create dict for messages
+                display_text(frm,message.get('msg'),{"name": message.get('name'), "id": message.get('id')},consts)            
+   
+    except Exception as e:
+        messages.put(
+            {
+                "status": "error",
+                "error": f"{e}"
+            }
+        )
+    finally:
+        conn.close()
+
+        messages.put({
+            "status": "disconnected",
+            "address": addr
+        })
+
+def perform_handshake(conn, role, cid, messsages):
+    buffer = ''
+
+    # ---------- if sender ----------
+    if role == "send":
+        # send receiver id
+        send_message(conn, {
+            'type':'ID',
+            'id': cid.get("id"),
+            'name': cid.get('name'),
+        })
+
+        # getting id from receiver
+        receiverID, buffer = receive_message(conn, buffer)
+        print(f'Received: {receiverID}')
+
+        # validating ID
+        if not validate_id(receiverID):
+            raise ValueError('Recieved an invalid computer ID')
+            
+        # sending acknowledgement
+        send_message(conn, {
+            "type": "ACK",
+        })
+
+        return receiverID
+        
+
+    # ---------- if receiver ----------
+    if role == "recv":
+        # receiving sender id
+        senderID, buffer = receive_message(conn,buffer)
+        
+        if not validate_id(senderID):
+            raise ValueError('Recieved an invalid computer ID')
+
+        # moving recv to connection page so they can terminate if desired.
+        frm, consts = getVariables()
+        displayConnect(frm,senderID.get("name"),consts,messsages)
+        
+        # sending id back to sender
+        send_message(conn, {
+            'type':'ID',
+            'id': cid.get("id"),
+            'name': cid.get('name'),
+        })
+
+        
+        # sending acknowledgement
+        send_message(conn, {
+            "type": "ACK",
+        })
+
+        return senderID
+
+'''
+    receives messages and makes sure each one is split up and returend
+'''
+def receive_message(conn, buffer):
+    while "\n" not in buffer:
+        data = conn.recv(1024)
+
+        if not data:
+            raise ConnectionError('Connection closed')
+
+        buffer += data.decode()
+
+        # seperating the first message from the remaining data
+        message, buffer = buffer.split("\n", 1)
+
+        return json.loads(message), buffer
+
+'''
+    This function ensures that data is sent the same way each time for receive_messages
+'''
+def send_message(conn, message):
+    data = json.dumps(message + "\n")
+    conn.sendall(data.encode())
+
+'''
+    Validates a received ID
+'''
+def validate_id(id):
+    try:
+        uuid.UUID(id)
+        return True
+    except (ValueError, TypeError, AttributeError):
+        return False

@@ -3,8 +3,14 @@ from network import contacts
 from gui import display
 import threading
 import queue
+from gui.deliverMessage import deliver_message
+from gui.text_thread import display_text
 
 working_direct = {}
+
+# these variables are used for the connection file to make listener go to connect page
+main_frame = None
+CONSTS = None
 
 '''
     This function sets up and creats the main frame that all content will go into
@@ -20,7 +26,6 @@ def setupMain(root, consts):
     main.grid_rowconfigure(0,weight=1)
 
     return main
-
 
 '''
     This function sets up a content window to allow switching views
@@ -74,7 +79,6 @@ def createSideMenu(root, consts, main_frm):
     # )
     # recv_btn.grid(row=3,column=0, sticky='nsew', padx=3, pady=3)
 
-
 '''
     This function handles the switching of pages from the side menu
 '''
@@ -93,7 +97,10 @@ def show_page(page_code, cont_frm, consts):
 '''
     This function builds the home screen
 '''
-def build_home(frm,consts):
+def build_home(frm,consts,messages,cid,disc_q,m_steam,display_frm):
+    # setting globals in this file
+    setVariables(main_frame,consts)
+
     # ---------- frame for files -----------
     file_frm = tk.Frame(frm, bg=consts.get('menu'), width=400, height=500, padx=10, pady=10)
     file_frm.pack(fill=tk.BOTH, anchor='center')
@@ -147,6 +154,11 @@ def build_home(frm,consts):
             contacts_frm,
             working_direct,
             frm,
+            messages,
+            cid,
+            disc_q,
+            m_steam,
+            display_frm,
         )
 
         frm.after(3000, refreshContacts)
@@ -157,30 +169,98 @@ def build_home(frm,consts):
     This function will show the computer you are connecting to and the status of that connection.
     Will include a file send option
 '''
-def displayConnect(main_frm, cont, consts, messsages):
+def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid,display_frm):
     # destroying all children
     for widget in main_frm.winfo_children():
         widget.destroy()
 
-    # creating connecting label
+    # ---------- creating connecting label ----------
     cont_label = tk.Label(
         main_frm,
         text=f"Connecting to: {cont.get("name")}",
         font=consts.get("title"),
         bg=consts.get("main"),
         )
-    cont_label.pack()
+    cont_label.pack(anchor="w")
 
     # getting top messages
-    status = messsages.get()
+    status = ""
+    try:
+        status = messsages.get_nowait()
+    except queue.Empty as e:
+        status = "No messages"
+
     if status.get("status") == "error":
         print(f"Recieved error: {status.get('error')}")
 
-    # status label
+    # ---------- status label ----------
     status_lbl = tk.Label(
         main_frm,
         text=f"Status: {status.get("status")}",
         font=consts.get('sideBtn'),
         bg=consts.get('main')
     )
-    status_lbl.pack()
+    status_lbl.pack(anchor="w")
+
+    # ---------- Frame for sending and recieving message ----------
+    message_frm = tk.Frame(main_frm, bg=consts.get('menu'))
+    message_frm.pack()
+
+    # frame to display messages
+    display_frm.configure(master=message_frm)
+    display_frm.pack('new')
+
+    # text frame
+    text_frm = tk.Frame(message_frm,bg="white")
+    text_frm.pack()
+
+    text_frm.rowconfigure(0, weight=1)
+    text_frm.columnconfigure(0, weight=1) # text input
+    text_frm.columnconfigure(1, weight=0) # send button
+
+    # text input
+    text_ui = tk.Entry(text_frm, font=consts.get('sideBtn'), justify='left')
+    text_ui.grid(row=0, column=0)
+
+    # send button
+    send_btn = tk.Button(
+        text_frm,
+        font=consts.get('sideBtn'),
+        bg=consts.get('act1'),
+        cursor='hand2',
+        relief='flat',
+        command=lambda: handleSendMessage(text_ui.get().strip(),m_stream,display_frm,cid, consts)
+    )
+
+    # ---------- disconnect button ----------
+    disc_btn = tk.Button(
+        main_frm,
+        text='Disconnect',
+        bg=consts.get('ac1'),
+        cursor='hand2',
+        font=consts.get('sideBtn'),
+        relief='flat',
+        command=lambda: disc_q.put({"type": "disconnect"})
+    )
+    disc_btn.pack(anchor='e')
+
+def handleSendMessage(msg,m_stream,frm,cid, consts):
+
+    # sending message to other user
+    deliver_message(msg,m_stream,cid)
+
+    # displaying message for self
+    display_text(frm,{'msg':msg},cid,consts)
+
+'''
+    sets to global variables to be called later
+'''
+def setVariables(frame,consts):
+    main_frame = frame
+    CONSTS = consts
+
+'''
+    function to retrieve globals in another file
+'''
+def getVariables():
+    return (main_frame,CONSTS)

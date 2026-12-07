@@ -18,7 +18,10 @@ CONSTS = {
     "title": ('Helvetica', 18),
 }
 
-def app():
+def getConsts():
+    return CONSTS
+
+def app(messages,cid,disc_q, m_steam,display_frm):
     # creating root
     root = tk.Tk()
     root.geometry('500x400')
@@ -33,7 +36,7 @@ def app():
     setup.createSideMenu(main, CONSTS, content)
 
     # Building home screen for start view:
-    setup.build_home(content,CONSTS)
+    setup.build_home(content,CONSTS, messages,cid,disc_q,m_steam,display_frm)
 
     # running main loop
     root.mainloop()
