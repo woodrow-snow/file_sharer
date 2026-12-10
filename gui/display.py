@@ -8,7 +8,7 @@ from . import handle_connect
 '''
 def displayContacts(queue, consts, contacts_frm, working_direct, content_frm, messages,cid, disc_q,m_steam):
     # testing
-    print(working_direct)
+    # print(working_direct)
     
     # ---------- Destroying old widgets ----------
     for w in contacts_frm.winfo_children():

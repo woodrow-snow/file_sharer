@@ -68,7 +68,7 @@ def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
     try:
         print(f"[{role}] Connection established with {addr}")
         # handling handshake
-        received_id = perform_handshake(conn,role,cid, messages)
+        received_id = perform_handshake(conn,role,cid, messages,disc_q,m_steam)
 
         messages.put(
             {
@@ -126,7 +126,7 @@ def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
             "address": addr
         })
 
-def perform_handshake(conn, role, cid, messsages):
+def perform_handshake(conn, role, cid, messsages,disc_q,m_stream):
     buffer = ''
 
     # ---------- if sender ----------
@@ -165,8 +165,8 @@ def perform_handshake(conn, role, cid, messsages):
             raise ValueError('Recieved an invalid computer ID')
 
         # moving recv to connection page so they can terminate if desired.
-        # frm, consts = getVariables()
-        # displayConnect(frm,senderID.get("name"),consts,messsages)
+        frm, consts = getVariables()
+        displayConnect(frm,{"name":senderID.get("name")},consts,messsages,disc_q,m_stream, cid)
         
         print("[recv] Sending ID")
 
