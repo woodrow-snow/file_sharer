@@ -122,6 +122,9 @@ def build_home(frm,consts,messages,cid,disc_q,m_steam):
         This function handles the refresh of the contacts section of the home page.
     '''
     def refreshContacts():
+        if not contacts_frm.winfo_exists():
+            return
+
         display.displayContacts(
             found_queue,
             consts,
@@ -183,7 +186,7 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
 
     # frame to display messages
     display_frm = tk.Frame(message_frm, bg=consts.get('menu'))
-    display_frm.pack('new')
+    display_frm.pack()
 
     def refreshTexts():
         display_text(display_frm,m_stream)
