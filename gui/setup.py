@@ -15,6 +15,10 @@ CONSTS = None
     This function sets up and creats the main frame that all content will go into
 '''
 def setupMain(root, consts):
+    """Create and configure the main application frame.
+
+    Return the frame that contains the application's primary layout.
+    """
     # creating main frame
     main = tk.Frame(root, bg=consts.get('main'))
     main.master.title('File Share')
@@ -30,6 +34,10 @@ def setupMain(root, consts):
     This function sets up a content window to allow switching views
 '''
 def setupContent(main, consts):
+    """Create the content frame inside the main application frame.
+
+    Return the frame used to switch between application pages.
+    """
     cont = tk.Frame(main, bg=consts.get('main'), padx=5, pady=5)
     cont.grid(row=0,column=1,sticky='nsew')
 
@@ -39,6 +47,10 @@ def setupContent(main, consts):
     This function creates a side menu inside of the main window of an app
 '''
 def createSideMenu(root, consts, main_frm,messages,cid,disc_q,outgoing, incoming):
+    """Create the side menu and its page-navigation controls.
+
+    The Home button switches the content area back to the home screen.
+    """
     # frame for side menu
     frm = tk.Frame(root, width=200, bg=consts.get("menu"))
     # config for frm
@@ -60,6 +72,10 @@ def createSideMenu(root, consts, main_frm,messages,cid,disc_q,outgoing, incoming
     This function handles the switching of pages from the side menu
 '''
 def show_page(page_code, cont_frm, consts,messages,cid,disc_q,outgoing, incoming):
+    """Replace the current content with the requested page.
+
+    Build the home screen when the page code is "home".
+    """
     # removing all elements from current page
     for widget in cont_frm.winfo_children():
         widget.destroy()
@@ -71,6 +87,10 @@ def show_page(page_code, cont_frm, consts,messages,cid,disc_q,outgoing, incoming
     This function builds the home screen
 '''
 def build_home(frm,consts,messages,cid,disc_q,outgoing, incoming):
+    """Build the home screen and start its background refresh callbacks.
+
+    Show nearby devices and set up polling for connection handshake messages.
+    """
     # setting globals in this file
     setVariables(main_frame,consts)
 
@@ -130,6 +150,10 @@ def build_home(frm,consts,messages,cid,disc_q,outgoing, incoming):
         This function handles the refresh of the contacts section of the home page.
     '''
     def refreshContacts():
+        """Refresh nearby-contact cards while the home frame exists.
+
+        Schedule another refresh after updating the current contact list.
+        """
         if not contacts_frm.winfo_exists():
             return
 
@@ -155,6 +179,10 @@ def build_home(frm,consts,messages,cid,disc_q,outgoing, incoming):
     Will include a file send option
 '''
 def displayConnect(main_frm, cont, consts, messsages, disc_q,outgoing,incoming, cid):
+    """Build the connection screen for a selected contact.
+
+    Display connection status, message history, message input, and disconnect control.
+    """
     # destroying all children
     for widget in main_frm.winfo_children():
         widget.destroy()
@@ -178,9 +206,6 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,outgoing,incoming, 
     if status.get("status") == "error":
         print(f"Recieved error: {status.get('error')}")
 
-    if disc_q.get_nowait().get("type") == 'disconnect':
-        status = "Disconnected"
-
     # ---------- status label ----------
     status_lbl = tk.Label(
         main_frm,
@@ -201,6 +226,10 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,outgoing,incoming, 
     history = []
     
     def refreshTexts():
+        """Refresh the displayed conversation from the incoming-message queue.
+
+        Schedule the next message-history refresh.
+        """
         display_text(display_frm,incoming,history,consts)
 
         display_frm.after(500,refreshTexts)
@@ -244,6 +273,10 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,outgoing,incoming, 
     disc_btn.pack(anchor='e')
 
 def handleSendMessage(msg,outgoing,cid, history,entry):
+    """Queue a non-empty outgoing message and clear the input field.
+
+    Add the message to local history immediately for display.
+    """
     print("[GUI] Send button pressed")
 
     if not msg:
@@ -270,6 +303,10 @@ def handleSendMessage(msg,outgoing,cid, history,entry):
     sets to global variables to be called later
 '''
 def setVariables(frame,consts):
+    """Store the main frame and constants for use by other GUI functions.
+
+    Update the module-level references used by the connection listener.
+    """
     global main_frame, CONSTS
     main_frame = frame
     CONSTS = consts
@@ -278,9 +315,17 @@ def setVariables(frame,consts):
     function to retrieve globals in another file
 '''
 def getVariables():
+    """Return the stored main frame and GUI constants.
+
+    The result is a two-item tuple containing those module-level references.
+    """
     return (main_frame,CONSTS)
 
 def check_messsages(content, consts, messages, disc_q, outgoing, incoming, cid):
+    """Poll the shared message queue for a completed connection handshake.
+
+    Open the connection screen when the handshake event arrives, otherwise poll again.
+    """
     # testing
     
     try:

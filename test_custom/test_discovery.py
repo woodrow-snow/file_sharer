@@ -9,6 +9,10 @@ PORT = 5001
     It prints out the received information and returns nothing
 '''
 def test_listenForBoardcast():
+    """Listen for UDP discovery broadcasts and print their contact details.
+
+    This test helper continues listening until the process is interrupted.
+    """
 
     print('listening')
 

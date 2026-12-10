@@ -1,8 +1,6 @@
 import socket, json
 import threading
 import uuid
-from gui.setup import getVariables
-from gui.setup import displayConnect
 
 HOST_ALL = ''
 PORT = 5000
@@ -12,6 +10,10 @@ PORT = 5000
     returns nothing
 '''
 def receiveData(messages, cid, disc_q,outgoing, incoming):
+    """Listen for incoming TCP connections.
+
+    Start a worker thread to handle each accepted connection.
+    """
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.bind((HOST_ALL,PORT))
         s.listen(1)
@@ -32,6 +34,10 @@ def receiveData(messages, cid, disc_q,outgoing, incoming):
     returns nothing
 '''
 def sendData(contact, messages, cid,disc_q,outgoing, incoming):
+    """Connect to a discovered contact and handle the TCP session.
+
+    Report connection failures through the shared message queue.
+    """
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         try:
             messages.put(
@@ -66,6 +72,10 @@ def sendData(contact, messages, cid,disc_q,outgoing, incoming):
     Handles established TCP connections
 '''
 def handle_connection(messages, conn, addr, role, cid, disc_q, outgoing, incoming):  
+    """Exchange messages over an established TCP connection.
+
+    Perform the handshake, process queued traffic, and report closure.
+    """
     buffer = ''
     
     try:
@@ -135,6 +145,10 @@ def handle_connection(messages, conn, addr, role, cid, disc_q, outgoing, incomin
         })
 
 def perform_handshake(conn, role, cid, messsages):
+    """Exchange and validate device IDs for a new connection.
+
+    Return the remote device's ID information after the role-specific exchange.
+    """
     buffer = ''
 
     # ---------- if sender ----------
@@ -196,6 +210,10 @@ def perform_handshake(conn, role, cid, messsages):
     receives messages and makes sure each one is split up and returend
 '''
 def receive_message(conn, buffer):
+        """Read one newline-delimited JSON message from a socket.
+
+        Return the decoded message and any unconsumed data in the buffer.
+        """
         while "\n" not in buffer:
             try:
                 data = conn.recv(1024)
@@ -217,6 +235,10 @@ def receive_message(conn, buffer):
     This function ensures that data is sent the same way each time for receive_messages
 '''
 def send_message(conn, message):
+    """Serialize and send one newline-delimited JSON message.
+
+    Use the framing expected by receive_message.
+    """
     data = json.dumps(message) + "\n"
     conn.sendall(data.encode())
 
@@ -224,6 +246,10 @@ def send_message(conn, message):
     Validates a received ID
 '''
 def validate_id(id):
+    """Check whether a value can be parsed as a UUID.
+
+    Return True for a valid UUID and False for invalid or unsupported values.
+    """
     try:
         uuid.UUID(id)
         return True

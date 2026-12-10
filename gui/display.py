@@ -7,6 +7,10 @@ from . import handle_connect
     returns all contacts displayed in one frame
 '''
 def displayContacts(queue, consts, contacts_frm, working_direct, content_frm, messages,cid, disc_q,outgoing, incoming):
+    """Refresh the contact cards from the discovery queue.
+
+    Update the known-contact mapping, remove stale entries, and render its cards.
+    """
     # testing
     # print(working_direct)
     

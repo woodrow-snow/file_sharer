@@ -7,6 +7,10 @@ TCP_PORT = 5000
     Sends out discovery information using UDP method
 '''
 def broadcastInfo(name):
+    """Broadcast this device's discovery information over UDP.
+
+    Repeat the announcement periodically so nearby clients can find the device.
+    """
     print('Broadcasting discovery message...')
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         # making socket able to broadcast

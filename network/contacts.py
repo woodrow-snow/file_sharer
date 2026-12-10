@@ -10,6 +10,10 @@ PORT = 5001
     returns dict
 '''
 def getContacts(found_queue):
+    """Listen for UDP discovery announcements and enqueue discovered contacts.
+
+    Each queue item includes the sender's name, address, port, and last-seen time.
+    """
     # contacts = {}
 
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:

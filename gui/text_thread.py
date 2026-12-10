@@ -4,6 +4,10 @@ import queue
 
 
 def display_text(frm, incoming, history,consts):
+    """Update the message history and redraw its visible entries.
+
+    Drain newly received messages into history before rebuilding the message frame.
+    """
     # adding text to all_texts
     while True:
         try:

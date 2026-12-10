@@ -19,9 +19,17 @@ CONSTS = {
 }
 
 def getConsts():
+    """Return the color and font settings used by the GUI.
+
+    The returned dictionary is shared by the GUI components.
+    """
     return CONSTS
 
 def app(messages,cid,disc_q, outgoing, incoming):
+    """Build and run the main Tkinter application.
+
+    Initialize the main frames and start Tkinter's event loop.
+    """
     # creating root
     root = tk.Tk()
     root.geometry('500x400')

@@ -4,7 +4,6 @@ from gui import app
 import threading
 import queue
 import uuid
-import tkinter as tk
 
 # creating message queue and disconnect queue
 # internal message queue
