@@ -65,6 +65,8 @@ def sendData(contact, messages, cid,disc_q,m_steam):
     Handles established TCP connections
 '''
 def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):  
+    buffer = ''
+    
     try:
         print(f"[{role}] Connection established with {addr}")
         # handling handshake
@@ -82,9 +84,12 @@ def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
             if not disc_q.empty() and disc_q.get().get("type") == "disconnect":
                 break
 
-            buffer = ''
+            conn.settimeout(0.1)
 
-            message, buffer = receive_message(conn,buffer)
+            try:
+                message, buffer = receive_message(conn,buffer)
+            except socket.timeout:
+                messages = None
 
             # Detecing closed connection
             if not message:
@@ -188,18 +193,22 @@ def perform_handshake(conn, role, cid, messsages,disc_q,m_stream):
     receives messages and makes sure each one is split up and returend
 '''
 def receive_message(conn, buffer):
-    while "\n" not in buffer:
-        data = conn.recv(1024)
+    try:
+        while "\n" not in buffer:
+            data = conn.recv(1024)
 
-        if not data:
-            raise ConnectionError('Connection closed')
+            if not data:
+                raise ConnectionError('Connection closed')
 
-        buffer += data.decode()
+            buffer += data.decode()
 
-        # seperating the first message from the remaining data
-        message, buffer = buffer.split("\n", 1)
+            # seperating the first message from the remaining data
+            message, buffer = buffer.split("\n", 1)
 
-        return json.loads(message), buffer
+            return json.loads(message), buffer
+    except socket.timeout:
+        message = None
+        return message, buffer;
 
 '''
     This function ensures that data is sent the same way each time for receive_messages
