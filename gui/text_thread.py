@@ -5,6 +5,7 @@ import queue
 all_texts = {}
 
 def display_text(frm, m_stream, cid,consts):
+    print('[GUI] Updating Chat display')
 
     # gettin queue size
     q_size = m_stream.qsize()

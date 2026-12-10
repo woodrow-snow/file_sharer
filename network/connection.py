@@ -109,9 +109,11 @@ def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
                 ):
                     m_steam.put({**message, "received": True})
 
+           
             # sending message
             if not m_steam.empty():
                 msg = m_steam.get_nowait()
+                print("[NETWORK] Sending message:", msg)
                 send_message(conn, msg)                
 
     except Exception as e:

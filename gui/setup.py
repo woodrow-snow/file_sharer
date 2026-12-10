@@ -248,7 +248,7 @@ def handleSendMessage(msg,m_stream,frm,cid, consts):
     deliver_message(msg,m_stream,cid)
 
     # displaying message for self
-    display_text(frm,{'msg':msg},cid,consts)
+    # display_text(frm,m_stream,cid,consts)
 
 '''
     sets to global variables to be called later
