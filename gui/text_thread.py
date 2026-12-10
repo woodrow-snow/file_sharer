@@ -19,7 +19,7 @@ def display_text(frm, m_stream, cid,consts):
         if currMsg.get('type') == "message":
             all_texts[str(uuid.uuid4())] = {**currMsg}
 
-            if currMsg.get('recieved') == False:
+            if currMsg.get('received') == False:
                 m_stream.put(currMsg)
 
     # destroying all previous children

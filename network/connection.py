@@ -81,38 +81,38 @@ def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
 
         while True:
             #  checking if device we are on has disconncted
-            if not disc_q.empty() and disc_q.get().get("type") == "disconnect":
-                break
+            if not disc_q.empty(): # and disc_q.get().get("type") == "disconnect"
+                request = disc_q.get_nowait()
+
+                if request.get("type") == "disconnect":
+                    break
 
             conn.settimeout(0.1)
 
+            # ---------- handling message stream ----------
+
+            # checking for incoming messages
             try:
                 message, buffer = receive_message(conn,buffer)
             except socket.timeout:
-                messages = None
+                message = None
 
-            # Detecing closed connection
-            if not message:
-                break
+            # processing incoming data if something was received
+            if message is not None:
+                # Detecing closed connection
+                if message.get('type' == "disconnect"):
+                    break
 
-            # handling disconnect from other user
-            if message.get("type") == 'disconnect':
-                break
+                if (
+                    message.get('type') == "message"
+                    and message.get('id') == received_id.get('id')
+                ):
+                    m_steam.put({**message, "received": True})
 
-            # ---------- handling message stream ----------
             # sending message
             if not m_steam.empty():
-                msg = m_steam.get()
-                msg["name"] = cid.get('name')
-                msg["id"] = cid.get('id')
-
-                send_message(conn, msg)
-
-            # receiving message
-            if message.get('type') == "message" and message.get('id') == received_id:
-                # create a new entry in the message chat create dict for messages
-                m_steam.put({**message, "received":True})
-                
+                msg = m_steam.get_nowait()
+                send_message(conn, msg)                
 
     except Exception as e:
         print(f"[{role}] Connection error: {e}")
@@ -193,22 +193,22 @@ def perform_handshake(conn, role, cid, messsages,disc_q,m_stream):
     receives messages and makes sure each one is split up and returend
 '''
 def receive_message(conn, buffer):
-    try:
         while "\n" not in buffer:
-            data = conn.recv(1024)
+            try:
+                data = conn.recv(1024)
+            except socket.timeout:
+                return None, buffer
 
+            
             if not data:
                 raise ConnectionError('Connection closed')
 
             buffer += data.decode()
 
-            # seperating the first message from the remaining data
-            message, buffer = buffer.split("\n", 1)
+        # seperating the first message from the remaining data
+        message, buffer = buffer.split("\n", 1)
 
-            return json.loads(message), buffer
-    except socket.timeout:
-        message = None
-        return message, buffer;
+        return json.loads(message), buffer
 
 '''
     This function ensures that data is sent the same way each time for receive_messages
