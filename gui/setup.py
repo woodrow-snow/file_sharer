@@ -74,7 +74,6 @@ def build_home(frm,consts,messages,cid,disc_q,outgoing, incoming):
     # setting globals in this file
     setVariables(main_frame,consts)
 
-    print("checking for handshake message")
     # running message queue search
     frm.after(
         300,
@@ -178,12 +177,9 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,outgoing,incoming, 
 
     if status.get("status") == "error":
         print(f"Recieved error: {status.get('error')}")
-    
-    try:
-        if disc_q.get_nowait().get("type") == 'disconnect':
-            status = "Disconnected"
-    except queue.Empty:
-        pass
+
+    if disc_q.get_nowait().get("type") == 'disconnect':
+        status = "Disconnected"
 
     # ---------- status label ----------
     status_lbl = tk.Label(
@@ -243,19 +239,9 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,outgoing,incoming, 
         cursor='hand2',
         font=consts.get('sideBtn'),
         relief='flat',
-        command=lambda: handleDisconnect(disc_q)
+        command=lambda: disc_q.put({"type": "disconnect"})
     )
     disc_btn.pack(anchor='e')
-
-def handleDisconnect(disc_q):
-    print('[GUI] disconnecting')
-
-    msg = {
-        "type": "disconnect"
-    }
-
-    print('[GUI] disconnect message in queue')
-    disc_q.put(msg)
 
 def handleSendMessage(msg,outgoing,cid, history,entry):
     print("[GUI] Send button pressed")
@@ -296,6 +282,7 @@ def getVariables():
 
 def check_messsages(content, consts, messages, disc_q, outgoing, incoming, cid):
     # testing
+    
     try:
         while not messages.empty():
             # checking messasges
