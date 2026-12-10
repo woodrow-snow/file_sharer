@@ -75,6 +75,15 @@ def build_home(frm,consts,messages,cid,disc_q,m_steam):
     # setting globals in this file
     setVariables(main_frame,consts)
 
+    # running message queue search
+    frm.after(
+        300,
+        lambda: check_messsages(
+            frm, CONSTS, messages, disc_q, m_steam, cid
+        )
+    )
+    
+
     # ---------- frame for files -----------
     file_frm = tk.Frame(frm, bg=consts.get('menu'), width=400, height=500, padx=10, pady=10)
     file_frm.pack(fill=tk.BOTH, anchor='center')
@@ -255,7 +264,7 @@ def setVariables(frame,consts):
 def getVariables():
     return (main_frame,CONSTS)
 
-def check_messsages(root, content, consts, messages, disc_q, m_stream, cid):
+def check_messsages(content, consts, messages, disc_q, m_stream, cid):
     # testing
     print("checking for handshake message")
     try:
@@ -287,10 +296,9 @@ def check_messsages(root, content, consts, messages, disc_q, m_stream, cid):
     except queue.Empty:
         pass
 
-    root.after(
+    content.after(
         100,
         lambda: check_messsages(
-            root,
             content,
             consts,
             messages,

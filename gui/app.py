@@ -38,13 +38,5 @@ def app(messages,cid,disc_q, m_steam):
     # Building home screen for start view:
     setup.build_home(content,CONSTS, messages,cid,disc_q,m_steam)
 
-    # running message queue search
-    root.after(
-        300,
-        lambda: setup.check_messsages(
-            root,content, CONSTS, messages, disc_q, m_steam, cid
-        )
-    )
-
     # running main loop
     root.mainloop()
