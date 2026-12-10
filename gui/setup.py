@@ -146,6 +146,9 @@ def build_home(frm,consts,messages,cid,disc_q,m_steam):
     Will include a file send option
 '''
 def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
+    # testing
+    print("in displayConnect")
+
     # destroying all children
     for widget in main_frm.winfo_children():
         widget.destroy()
@@ -189,7 +192,7 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
     display_frm.pack()
 
     def refreshTexts():
-        display_text(display_frm,m_stream)
+        display_text(display_frm,m_stream,cid,consts)
 
     
     message_frm.after(3000, refreshTexts)
@@ -213,8 +216,10 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
         bg=consts.get('act1'),
         cursor='hand2',
         relief='flat',
+        text='Send',
         command=lambda: handleSendMessage(text_ui.get().strip(),m_stream,display_frm,cid, consts)
     )
+    send_btn.grid(row=0, column=1)
 
     # ---------- disconnect button ----------
     disc_btn = tk.Button(
@@ -251,11 +256,17 @@ def getVariables():
     return (main_frame,CONSTS)
 
 def check_messsages(root, content, consts, messages, disc_q, m_stream, cid):
+    # testing
+    print("checking for handshake message")
     try:
         while not messages.empty():
+            # checking messasges
             m = messages.get_nowait()
 
             if m.get("status") == "handshake_complete":
+                # testing
+                print("Received handshake completed, displaying...")
+                
                 displayConnect(
                     content,
                     m.get("contact"),
@@ -266,6 +277,12 @@ def check_messsages(root, content, consts, messages, disc_q, m_stream, cid):
                     cid
                 )
                 return
+            if m.get("status") != 'handshake_complete':
+                # testing
+                print(f"returning message to queue: {m}")
+                messages.put(m)
+                return
+            
 
     except queue.Empty:
         pass

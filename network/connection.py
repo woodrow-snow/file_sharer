@@ -156,42 +156,25 @@ def perform_handshake(conn, role, cid, messsages,disc_q,m_stream):
 
     # ---------- if receiver ----------
     if role == "recv":
-        print("[recv] Connection handler started")
         # receiving sender id
         senderID, buffer = receive_message(conn,buffer)
-        print(f"[recv] Received: {senderID}")
         
         if not validate_id(senderID.get('id')):
-            raise ValueError('Recieved an invalid computer ID')
-
-        # moving recv to connection page so they can terminate if desired.
+            raise ValueError('Recieved an invalid computer ID')        
         
-        
-        print("[recv] Sending ID")
-
         # sending id back to sender
         send_message(conn, {
             'type':'ID',
             'id': cid.get("id"),
             'name': cid.get('name'),
         })
-
-        print("[recv] ID sent")
         
         # sending acknowledgement
         send_message(conn, {
             "type": "ACK",
         })
 
-        # print("[recv] getting variables")
-        # frm, consts = getVariables()
-        # try:
-        #     print('[recv] displaying connection screen')
-        #     displayConnect(frm,{"name":senderID.get("name")},consts,messsages,disc_q,m_stream, cid)
-        # except Exception as e:
-        #     print(f"Exepction in displaying connection screen: {e}")
-
-        # adding completed handshake message
+        # adding completed handshake message to open display message
         messsages.put({
             "status": "handshake_complete",
             "contact": {
