@@ -10,7 +10,7 @@ def handleConect(frm, cont, consts, messages, cid, disc_q,m_steam):
     connect_thread = threading.Thread(
         target=connection.sendData,
         daemon=True,
-        args=(cont,messages,cid,m_steam,consts)
+        args=(cont,messages,cid,disc_q,m_steam)
     )
 
     connect_thread.start()

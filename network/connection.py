@@ -64,8 +64,7 @@ def sendData(contact, messages, cid,disc_q,m_steam):
 '''
     Handles established TCP connections
 '''
-def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
-    
+def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):  
     try:
         print(f"[{role}] Connection established with {addr}")
         # handling handshake
