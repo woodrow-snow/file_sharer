@@ -40,7 +40,7 @@ def getContacts(found_queue):
                         "last_seen": time.monotonic()
                     })
 
-                    print(f'Found contact: {senName} ({addr[0]})')
+                    # print(f'Found contact: {senName} ({addr[0]})')
 
                     # might be able to send code back to tell other computer to spot and continue program
 

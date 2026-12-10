@@ -113,7 +113,7 @@ def build_home(frm,consts,messages,cid,disc_q,m_steam):
     contact_thread.start()
 
     # testing
-    print(found_queue)
+    # print(found_queue)
 
     contacts_frm = tk.Frame(frm, bg=consts.get('main'))
     contacts_frm.pack(fill=tk.BOTH, expand=True)
@@ -190,6 +190,9 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
 
     def refreshTexts():
         display_text(display_frm,m_stream)
+
+        # refreshing texts at all?
+        
 
     # text frame
     text_frm = tk.Frame(message_frm,bg="white")

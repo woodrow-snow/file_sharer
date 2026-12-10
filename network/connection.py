@@ -65,7 +65,9 @@ def sendData(contact, messages, cid,disc_q,m_steam):
     Handles established TCP connections
 '''
 def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
+    
     try:
+        print(f"[{role}] Connection established with {addr}")
         # handling handshake
         received_id = perform_handshake(conn,role,cid, messages)
 
@@ -109,6 +111,7 @@ def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
                 
 
     except Exception as e:
+        print(f"[{role}] Connection error: {e}")
         messages.put(
             {
                 "status": "error",
@@ -116,6 +119,7 @@ def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
             }
         )
     finally:
+        print(f"[{role}] Closing connection with {addr}")
         conn.close()
 
         messages.put({
@@ -153,16 +157,20 @@ def perform_handshake(conn, role, cid, messsages):
 
     # ---------- if receiver ----------
     if role == "recv":
+        print("[recv] Connection handler started")
         # receiving sender id
         senderID, buffer = receive_message(conn,buffer)
+        print(f"[recv] Received: {senderID}")
         
         if not validate_id(senderID):
             raise ValueError('Recieved an invalid computer ID')
 
         # moving recv to connection page so they can terminate if desired.
-        frm, consts = getVariables()
-        displayConnect(frm,senderID.get("name"),consts,messsages)
+        # frm, consts = getVariables()
+        # displayConnect(frm,senderID.get("name"),consts,messsages)
         
+        print("[recv] Sending ID")
+
         # sending id back to sender
         send_message(conn, {
             'type':'ID',
@@ -170,6 +178,7 @@ def perform_handshake(conn, role, cid, messsages):
             'name': cid.get('name'),
         })
 
+        print("[recv] ID sent")
         
         # sending acknowledgement
         send_message(conn, {
