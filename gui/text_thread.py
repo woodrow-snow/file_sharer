@@ -22,14 +22,14 @@ def display_text(frm, incoming, history,consts):
         # ---------- displaying text ----------
         # frame
         msg_frm = tk.Frame(frm,bg=consts.get('menu'))
-        msg_frm.pack(padx=3,pady=3)
+        msg_frm.pack(padx=3,pady=3, anchor="w")
 
         msg_frm.rowconfigure(0,weight=1)
         msg_frm.columnconfigure(0,weight=0)
         msg_frm.columnconfigure(0,weight=1)
 
         # sender name
-        sender_lbl = tk.Label(msg_frm,text=t.get('name'),font=consts.get('sideBtn'))
+        sender_lbl = tk.Label(msg_frm,text=f"{t.get('name')}: ",font=consts.get('sideBtn'))
         sender_lbl.grid(row=0,column=0)
 
         # sender message

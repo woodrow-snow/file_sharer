@@ -195,7 +195,7 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,outgoing,incoming, 
 
     # frame to display messages
     display_frm = tk.Frame(message_frm, bg=consts.get('menu'))
-    display_frm.pack()
+    display_frm.pack(pady=5)
 
     history = []
     
@@ -208,27 +208,25 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,outgoing,incoming, 
 
     # text frame
     text_frm = tk.Frame(message_frm,bg="white")
-    text_frm.pack()
+    text_frm.pack(pady=5)
 
     text_frm.rowconfigure(0, weight=1)
     text_frm.columnconfigure(0, weight=1) # text input
     text_frm.columnconfigure(1, weight=0) # send button
 
     # text input
-    text_ui = tk.Entry(text_frm, font=consts.get('sideBtn'), justify='left')
+    text_ui = tk.Entry(text_frm, font=consts.get('sideBtn'), justify='left', bg=consts.get('menu'))
     text_ui.grid(row=0, column=0)
-
-    print(f'[GUI] cid current value: {type(cid)}')
 
     # send button
     send_btn = tk.Button(
         text_frm,
         font=consts.get('sideBtn'),
-        bg=consts.get('act1'),
+        bg=consts.get('ac1'),
         cursor='hand2',
         relief='flat',
         text='Send',
-        command=lambda: handleSendMessage(text_ui.get().strip(),outgoing,cid,history)
+        command=lambda: handleSendMessage(text_ui.get().strip(),outgoing,cid,history,text_ui)
     )
     send_btn.grid(row=0, column=1)
 
@@ -244,7 +242,7 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,outgoing,incoming, 
     )
     disc_btn.pack(anchor='e')
 
-def handleSendMessage(msg,outgoing,cid, history):
+def handleSendMessage(msg,outgoing,cid, history,entry):
     print("[GUI] Send button pressed")
 
     if not msg:
@@ -263,6 +261,9 @@ def handleSendMessage(msg,outgoing,cid, history):
 
     # adding to outgoing
     outgoing.put(messsage)
+
+    # clearing out text field
+    entry.delete(0,"end")
 
 '''
     sets to global variables to be called later
