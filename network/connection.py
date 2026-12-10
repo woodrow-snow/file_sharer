@@ -144,7 +144,7 @@ def perform_handshake(conn, role, cid, messsages):
         print(f'Received: {receiverID}')
 
         # validating ID
-        if not validate_id(receiverID):
+        if not validate_id(receiverID.get('id')):
             raise ValueError('Recieved an invalid computer ID')
             
         # sending acknowledgement
@@ -162,7 +162,7 @@ def perform_handshake(conn, role, cid, messsages):
         senderID, buffer = receive_message(conn,buffer)
         print(f"[recv] Received: {senderID}")
         
-        if not validate_id(senderID):
+        if not validate_id(senderID.get('id')):
             raise ValueError('Recieved an invalid computer ID')
 
         # moving recv to connection page so they can terminate if desired.
