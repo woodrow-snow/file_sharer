@@ -199,7 +199,7 @@ def receive_message(conn, buffer):
     This function ensures that data is sent the same way each time for receive_messages
 '''
 def send_message(conn, message):
-    data = json.dumps(message + "\n")
+    data = json.dumps(message) + "\n"
     conn.sendall(data.encode())
 
 '''
