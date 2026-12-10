@@ -191,8 +191,8 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
     def refreshTexts():
         display_text(display_frm,m_stream)
 
-        # refreshing texts at all?
-        
+    
+    message_frm.after(3000, refreshTexts)
 
     # text frame
     text_frm = tk.Frame(message_frm,bg="white")
@@ -240,6 +240,7 @@ def handleSendMessage(msg,m_stream,frm,cid, consts):
     sets to global variables to be called later
 '''
 def setVariables(frame,consts):
+    global main_frame, CONSTS
     main_frame = frame
     CONSTS = consts
 
@@ -248,3 +249,36 @@ def setVariables(frame,consts):
 '''
 def getVariables():
     return (main_frame,CONSTS)
+
+def check_messsages(root, content, consts, messages, disc_q, m_stream, cid):
+    try:
+        while not messages.empty():
+            m = messages.get_nowait()
+
+            if m.get("status") == "handshake_complete":
+                displayConnect(
+                    content,
+                    m.get("contact"),
+                    consts,
+                    messages,
+                    disc_q,
+                    m_stream,
+                    cid
+                )
+                return
+
+    except queue.Empty:
+        pass
+
+    root.after(
+        100,
+        lambda: check_messsages(
+            root,
+            content,
+            consts,
+            messages,
+            disc_q,
+            m_stream,
+            cid
+        )
+    )

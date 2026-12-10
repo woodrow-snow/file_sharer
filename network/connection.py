@@ -183,13 +183,22 @@ def perform_handshake(conn, role, cid, messsages,disc_q,m_stream):
             "type": "ACK",
         })
 
-        print("[recv] getting variables")
-        frm, consts = getVariables()
-        try:
-            print('[recv] displaying connection screen')
-            displayConnect(frm,{"name":senderID.get("name")},consts,messsages,disc_q,m_stream, cid)
-        except Exception as e:
-            print("Exepction in displaying connection screen: " + e)
+        # print("[recv] getting variables")
+        # frm, consts = getVariables()
+        # try:
+        #     print('[recv] displaying connection screen')
+        #     displayConnect(frm,{"name":senderID.get("name")},consts,messsages,disc_q,m_stream, cid)
+        # except Exception as e:
+        #     print(f"Exepction in displaying connection screen: {e}")
+
+        # adding completed handshake message
+        messsages.put({
+            "status": "handshake_complete",
+            "contact": {
+                "name": senderID.get("name")
+            }
+        })
+
         return senderID
 
 '''
