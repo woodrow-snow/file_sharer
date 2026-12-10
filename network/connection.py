@@ -165,8 +165,7 @@ def perform_handshake(conn, role, cid, messsages,disc_q,m_stream):
             raise ValueError('Recieved an invalid computer ID')
 
         # moving recv to connection page so they can terminate if desired.
-        frm, consts = getVariables()
-        displayConnect(frm,{"name":senderID.get("name")},consts,messsages,disc_q,m_stream, cid)
+        
         
         print("[recv] Sending ID")
 
@@ -184,6 +183,13 @@ def perform_handshake(conn, role, cid, messsages,disc_q,m_stream):
             "type": "ACK",
         })
 
+        print("[recv] getting variables")
+        frm, consts = getVariables()
+        try:
+            print('[recv] displaying connection screen')
+            displayConnect(frm,{"name":senderID.get("name")},consts,messsages,disc_q,m_stream, cid)
+        except Exception as e:
+            print("Exepction in displaying connection screen: " + e)
         return senderID
 
 '''
