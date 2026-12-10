@@ -228,7 +228,7 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,outgoing,incoming, 
         cursor='hand2',
         relief='flat',
         text='Send',
-        command=lambda: handleSendMessage(text_ui.get().strip(),outgoing,display_frm,cid, consts)
+        command=lambda: handleSendMessage(text_ui.get().strip(),outgoing,cid,history)
     )
     send_btn.grid(row=0, column=1)
 

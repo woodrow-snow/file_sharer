@@ -4,8 +4,6 @@ import queue
 
 
 def display_text(frm, incoming, history,consts):
-    print('[GUI] Updating Chat display')
-
     # adding text to all_texts
     while True:
         try:
