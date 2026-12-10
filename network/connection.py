@@ -11,7 +11,7 @@ PORT = 5000
     This function is a socket that receives data from another device
     returns nothing
 '''
-def receiveData(messages, cid, disc_q, m_steam,consts):
+def receiveData(messages, cid, disc_q,outgoing, incoming):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.bind((HOST_ALL,PORT))
         s.listen(1)
@@ -21,7 +21,7 @@ def receiveData(messages, cid, disc_q, m_steam,consts):
 
             threading.Thread(
                 target=handle_connection,
-                args=(messages,conn,addr,"recv",cid,disc_q, m_steam),
+                args=(messages,conn,addr,"recv",cid,disc_q, outgoing, incoming),
                 daemon=True,
             ).start()
               
@@ -31,7 +31,7 @@ def receiveData(messages, cid, disc_q, m_steam,consts):
     This function is a socket that send data from device
     returns nothing
 '''
-def sendData(contact, messages, cid,disc_q,m_steam):
+def sendData(contact, messages, cid,disc_q,outgoing, incoming):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         try:
             messages.put(
@@ -50,7 +50,8 @@ def sendData(contact, messages, cid,disc_q,m_steam):
                 "send",
                 cid,
                 disc_q,
-                m_steam,
+                outgoing, 
+                incoming,
             )
 
         except Exception as e:
@@ -64,13 +65,13 @@ def sendData(contact, messages, cid,disc_q,m_steam):
 '''
     Handles established TCP connections
 '''
-def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):  
+def handle_connection(messages, conn, addr, role, cid, disc_q, outgoing, incoming):  
     buffer = ''
     
     try:
         print(f"[{role}] Connection established with {addr}")
         # handling handshake
-        received_id = perform_handshake(conn,role,cid, messages,disc_q,m_steam)
+        received_id = perform_handshake(conn,role,cid, messages)
 
         messages.put(
             {
@@ -107,12 +108,12 @@ def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
                     message.get('type') == "message"
                     and message.get('id') == received_id.get('id')
                 ):
-                    m_steam.put({**message, "received": True})
+                    incoming.put({**message, "received": True})
 
            
             # sending message
-            if not m_steam.empty():
-                msg = m_steam.get_nowait()
+            if not outgoing.empty():
+                msg = outgoing.get_nowait()
                 print("[NETWORK] Sending message:", msg)
                 send_message(conn, msg)                
 
@@ -133,7 +134,7 @@ def handle_connection(messages, conn, addr, role, cid, disc_q, m_steam):
             "address": addr
         })
 
-def perform_handshake(conn, role, cid, messsages,disc_q,m_stream):
+def perform_handshake(conn, role, cid, messsages):
     buffer = ''
 
     # ---------- if sender ----------

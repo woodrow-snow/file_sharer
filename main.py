@@ -7,9 +7,17 @@ import uuid
 import tkinter as tk
 
 # creating message queue and disconnect queue
+# internal message queue
 messages = queue.Queue()
+
+# disconnection queue
 disc_q = queue.Queue()
-m_steam = queue.Queue()
+
+# for outgoing messages
+outgoing = queue.Queue()
+
+# for incoming messages
+incoming = queue.Queue()
 
 # creating ID for each device
 ID = {
@@ -36,8 +44,8 @@ consts = app.getConsts()
 tcp_connect_thread = threading.Thread(
     daemon=True,
     target=receiveData,
-    args=(messages,ID, disc_q, m_steam,consts)
+    args=(messages,ID, disc_q,outgoing, incoming)
 ).start()
 
 # Running GUI
-app.app(messages, ID, disc_q, m_steam)
+app.app(messages, ID, disc_q, outgoing, incoming)

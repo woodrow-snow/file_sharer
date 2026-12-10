@@ -2,33 +2,25 @@ import uuid
 import tkinter as tk
 import queue
 
-all_texts = {}
 
-def display_text(frm, m_stream, cid,consts):
+def display_text(frm, incoming, history,consts):
     print('[GUI] Updating Chat display')
 
-    # gettin queue size
-    q_size = m_stream.qsize()
-
     # adding text to all_texts
-    for _ in range(q_size):
+    while True:
         try:
-            currMsg = m_stream.get_nowait()
+            message = incoming.get_nowait()
+            history.append(message)
         except queue.Empty:
-            break
-
-        if currMsg.get('type') == "message":
-            all_texts[str(uuid.uuid4())] = {**currMsg}
-
-            if currMsg.get('received') == False:
-                m_stream.put(currMsg)
+            break;
+    
 
     # destroying all previous children
     for w in frm.winfo_children():
         w.destroy()
 
     # creating line for each message
-    for t in all_texts.values(): 
+    for t in history: 
         # ---------- displaying text ----------
         # frame
         msg_frm = tk.Frame(frm,bg=consts.get('menu'))

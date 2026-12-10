@@ -21,7 +21,7 @@ CONSTS = {
 def getConsts():
     return CONSTS
 
-def app(messages,cid,disc_q, m_steam):
+def app(messages,cid,disc_q, outgoing, incoming):
     # creating root
     root = tk.Tk()
     root.geometry('500x400')
@@ -33,10 +33,10 @@ def app(messages,cid,disc_q, m_steam):
     content = setup.setupContent(main, CONSTS)
 
     # setting up side menu
-    setup.createSideMenu(main, CONSTS, content,messages,cid,disc_q,m_steam)
+    setup.createSideMenu(main, CONSTS, content,messages,cid,disc_q,outgoing, incoming)
 
     # Building home screen for start view:
-    setup.build_home(content,CONSTS, messages,cid,disc_q,m_steam)
+    setup.build_home(content,CONSTS, messages,cid,disc_q,outgoing, incoming)
 
     # running main loop
     root.mainloop()

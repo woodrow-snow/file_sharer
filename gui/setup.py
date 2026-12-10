@@ -3,7 +3,6 @@ from network import contacts
 from gui import display
 import threading
 import queue
-from gui.deliverMessage import deliver_message
 from gui.text_thread import display_text
 
 working_direct = {}
@@ -39,7 +38,7 @@ def setupContent(main, consts):
 '''
     This function creates a side menu inside of the main window of an app
 '''
-def createSideMenu(root, consts, main_frm,messages,cid,disc_q,m_steam):
+def createSideMenu(root, consts, main_frm,messages,cid,disc_q,outgoing, incoming):
     # frame for side menu
     frm = tk.Frame(root, width=200, bg=consts.get("menu"))
     # config for frm
@@ -53,25 +52,25 @@ def createSideMenu(root, consts, main_frm,messages,cid,disc_q,m_steam):
         cursor="hand2",
         font=consts.get('sideBtn'),
         relief='flat',
-        command=lambda: show_page('home', main_frm,consts,messages,cid,disc_q,m_steam)
+        command=lambda: show_page('home', main_frm,consts,messages,cid,disc_q,outgoing, incoming)
     )
     home_btn.grid(row=1,column=0, sticky='nsew', padx=3, pady=3)
 
 '''
     This function handles the switching of pages from the side menu
 '''
-def show_page(page_code, cont_frm, consts,messages,cid,disc_q,m_steam):
+def show_page(page_code, cont_frm, consts,messages,cid,disc_q,outgoing, incoming):
     # removing all elements from current page
     for widget in cont_frm.winfo_children():
         widget.destroy()
 
     if page_code == "home":
-        build_home(cont_frm,consts,messages,cid,disc_q,m_steam)
+        build_home(cont_frm,consts,messages,cid,disc_q,outgoing, incoming)
 
 '''
     This function builds the home screen
 '''
-def build_home(frm,consts,messages,cid,disc_q,m_steam):
+def build_home(frm,consts,messages,cid,disc_q,outgoing, incoming):
     # setting globals in this file
     setVariables(main_frame,consts)
 
@@ -79,7 +78,7 @@ def build_home(frm,consts,messages,cid,disc_q,m_steam):
     frm.after(
         300,
         lambda: check_messsages(
-            frm, CONSTS, messages, disc_q, m_steam, cid
+            frm, CONSTS, messages, disc_q, outgoing, incoming, cid
         )
     )
     
@@ -143,7 +142,8 @@ def build_home(frm,consts,messages,cid,disc_q,m_steam):
             messages,
             cid,
             disc_q,
-            m_steam,
+            outgoing,
+            incoming,
         )
 
         frm.after(3000, refreshContacts)
@@ -154,10 +154,7 @@ def build_home(frm,consts,messages,cid,disc_q,m_steam):
     This function will show the computer you are connecting to and the status of that connection.
     Will include a file send option
 '''
-def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
-    # testing
-    print("in displayConnect")
-
+def displayConnect(main_frm, cont, consts, messsages, disc_q,outgoing,incoming, cid):
     # destroying all children
     for widget in main_frm.winfo_children():
         widget.destroy()
@@ -200,11 +197,14 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
     display_frm = tk.Frame(message_frm, bg=consts.get('menu'))
     display_frm.pack()
 
-    def refreshTexts():
-        display_text(display_frm,m_stream,cid,consts)
-
+    history = []
     
-    message_frm.after(3000, refreshTexts)
+    def refreshTexts():
+        display_text(display_frm,incoming,history,consts)
+
+        display_frm.after(500,refreshTexts)
+
+    refreshTexts()
 
     # text frame
     text_frm = tk.Frame(message_frm,bg="white")
@@ -218,6 +218,8 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
     text_ui = tk.Entry(text_frm, font=consts.get('sideBtn'), justify='left')
     text_ui.grid(row=0, column=0)
 
+    print(f'[GUI] cid current value: {type(cid)}')
+
     # send button
     send_btn = tk.Button(
         text_frm,
@@ -226,7 +228,7 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
         cursor='hand2',
         relief='flat',
         text='Send',
-        command=lambda: handleSendMessage(text_ui.get().strip(),m_stream,display_frm,cid, consts)
+        command=lambda: handleSendMessage(text_ui.get().strip(),outgoing,display_frm,cid, consts)
     )
     send_btn.grid(row=0, column=1)
 
@@ -242,13 +244,25 @@ def displayConnect(main_frm, cont, consts, messsages, disc_q,m_stream, cid):
     )
     disc_btn.pack(anchor='e')
 
-def handleSendMessage(msg,m_stream,frm,cid, consts):
+def handleSendMessage(msg,outgoing,cid, history):
+    print("[GUI] Send button pressed")
 
-    # sending message to other user
-    deliver_message(msg,m_stream,cid)
+    if not msg:
+        return
 
-    # displaying message for self
-    # display_text(frm,m_stream,cid,consts)
+    messsage = {
+            "type": "message",
+            'msg': msg,
+            'name': cid.get("name"),
+            'id': cid.get("id"),
+            'received': False,
+    }
+
+    # displaying locally
+    history.append(messsage)
+
+    # adding to outgoing
+    outgoing.put(messsage)
 
 '''
     sets to global variables to be called later
@@ -264,7 +278,7 @@ def setVariables(frame,consts):
 def getVariables():
     return (main_frame,CONSTS)
 
-def check_messsages(content, consts, messages, disc_q, m_stream, cid):
+def check_messsages(content, consts, messages, disc_q, outgoing, incoming, cid):
     # testing
     print("checking for handshake message")
     try:
@@ -282,7 +296,8 @@ def check_messsages(content, consts, messages, disc_q, m_stream, cid):
                     consts,
                     messages,
                     disc_q,
-                    m_stream,
+                    outgoing, 
+                    incoming,
                     cid
                 )
                 return
@@ -303,7 +318,8 @@ def check_messsages(content, consts, messages, disc_q, m_stream, cid):
             consts,
             messages,
             disc_q,
-            m_stream,
+            outgoing, 
+            incoming,
             cid
         )
     )
